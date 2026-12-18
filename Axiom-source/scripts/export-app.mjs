@@ -1,0 +1,14 @@
+import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const root=process.cwd(),destination=resolve(root,'outputs');await mkdir(destination,{recursive:true});
+const source=resolve(destination,'axiom-source');await mkdir(source,{recursive:true});
+for(const name of ['src','public','test','drizzle','.openai','package.json','.gitignore','.env.example','README.md','docs'])await cp(resolve(root,name),resolve(source,name),{recursive:true});
+await mkdir(resolve(source,'scripts'),{recursive:true});for(const name of ['build.mjs','dev.mjs','export-app.mjs'])await cp(resolve(root,'scripts',name),resolve(source,'scripts',name));
+const read=name=>readFile(resolve(root,name),'utf8');
+const content=(await read('src/content.mjs')).replace(/^export /gm,''),learning=(await read('src/learning.mjs')).replace(/^export /gm,''),visual=(await read('public/visuals.mjs')).replace(/^export /gm,'');
+const app=(await read('public/app.js')).replace(/^import .*;\r?\n/gm,'');
+const code=`const {subjects,questions,resources,requirements,makeVariant,syllabusFor}=(()=>{${content};return {subjects,questions,resources,requirements,makeVariant,syllabusFor};})();\nconst {guidedFeedback}=(()=>{${learning};return {guidedFeedback};})();\nconst {visualTypes,visualDefaults,controls,diagram}=(()=>{${visual};return {visualTypes,visualDefaults,controls,diagram};})();\n${app}`;
+let html=await read('public/index.html');const css=await read('public/styles.css'),mark=await read('public/axiom-mark.svg');
+html=html.replace('<link rel="icon" href="/axiom-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">',()=>`<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(mark)}" type="image/svg+xml"><style>${css}</style>`).replace('<script type="module" src="/app.js"></script>',()=>`<script type="module">${code.replace(/<\/script/gi,'<\\/script')}</script>`);
+await writeFile(resolve(destination,'Axiom-preview.html'),html);
+console.log(JSON.stringify({preview:resolve(destination,'Axiom-preview.html'),source,previewBytes:Buffer.byteLength(html)}));

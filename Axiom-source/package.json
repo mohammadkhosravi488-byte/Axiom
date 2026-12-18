@@ -1,0 +1,15 @@
+{
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "name": "axiom-study-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A personal multi-subject HSC learning studio",
+  "private": true
+}
